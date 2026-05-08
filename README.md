@@ -1,7 +1,12 @@
 # Traffic Sign Detection
 
 ## Install
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
+
+## Verify dependencies
+python -c "import streamlit, cv2, gtts, ultralytics; print('Dependencies OK')"
 
 ## Convert Dataset
 python src/convert_to_yolo.py
@@ -20,9 +25,11 @@ MacBook webcam only (avoid iPhone/Continuity Camera): keep `--camera-index 0` (t
 ## Webcam Voice Demo
 python src/webcam_voice_demo.py --camera-index 0
 
-run test 
+## Run Streamlit app
+source .venv/bin/activate
+streamlit run src/app.py
 
-streamlit run "d:\Speed Limit\src\app.py"
-
-source "/Users/macairm2/Documents/The SIS/Speed Limit/.venv/bin/activate"
-streamlit run "/Users/macairm2/Documents/The SIS/Speed Limit/src/app.py"
+## Notes
+- `cv2` is provided by the `opencv-python` package.
+- `gTTS` is imported in code as `from gtts import gTTS`.
+- If your IDE still shows missing imports, select the interpreter from `.venv/bin/python`.

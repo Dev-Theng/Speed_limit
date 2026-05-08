@@ -18,10 +18,8 @@ venv/
 runs/
 
 # Large local artifacts (toggle if you want to version these)
-data/
-models/
+
 
 # Media and generated text/assets (toggle if you want to version these)
 *.mp3
 assets/
-text/

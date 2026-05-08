@@ -1,0 +1,6 @@
+{
+  "python.defaultInterpreterPath": "/Users/macairm2/Documents/The SIS/Speed Limit Detect/.venv/bin/python",
+  "python.analysis.extraPaths": [
+    "/Users/macairm2/Documents/The SIS/Speed Limit Detect/src"
+  ]
+}

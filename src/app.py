@@ -29,6 +29,15 @@ def load_logo_b64(path):
     except OSError:
         return None
 
+
+def load_stylesheet(path):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            css = f.read()
+    except OSError:
+        return
+    st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
+
 logo_b64 = load_logo_b64(os.path.join("assets", "img", "logo.png"))
 logo_html = (
     f"<img class='hero-logo' src='data:image/png;base64,{logo_b64}' alt='Logo' />"
@@ -36,382 +45,7 @@ logo_html = (
     else ""
 )
 
-# --------------------------------------------------
-# FORCE REMOVE SIDEBAR + FIX BACKGROUND + HIDE AUDIO BAR
-# --------------------------------------------------
-st.markdown(
-    """
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
-
-        :root {
-            --bg-1: #f6efe7;
-            --bg-2: #e7eefb;
-            --ink-1: #0f172a;
-            --ink-2: #5b6475;
-            --accent: #ff7a18;
-            --accent-2: #0ea5a8;
-            --accent-3: #2563eb;
-            --card: #ffffff;
-            --card-2: #f8fafc;
-            --border: #e2e8f0;
-            --shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
-        }
-
-        /* Completely hide sidebar */
-        section[data-testid="stSidebar"] {
-            display: none !important;
-        }
-
-        /* Clean editorial background */
-        body, .stApp {
-            background:
-                radial-gradient(circle at 12% 8%, rgba(255, 122, 24, 0.16), transparent 34%),
-                radial-gradient(circle at 86% 12%, rgba(37, 99, 235, 0.18), transparent 38%),
-                repeating-linear-gradient(135deg, rgba(15, 23, 42, 0.04) 0 1px, transparent 1px 14px),
-                linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 100%) !important;
-            color: var(--ink-1);
-            font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
-        }
-
-        .block-container {
-            max-width: 1240px;
-            padding-top: 1.1rem;
-            padding-bottom: 2.4rem;
-        }
-
-        /* Hero */
-        .hero {
-            background: linear-gradient(120deg, #0f172a 0%, #1e293b 40%, #0b1324 100%);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 20px;
-            padding: 20px 24px;
-            box-shadow: 0 22px 60px rgba(15, 23, 42, 0.35);
-            margin-top: 50px;
-            margin-bottom: 20px;
-            position: relative;
-            overflow: hidden;
-        }
-        .hero::after {
-            content: "";
-            position: absolute;
-            inset: -40% -10% auto auto;
-            height: 220px;
-            width: 220px;
-            background: radial-gradient(circle, rgba(255, 122, 24, 0.22), transparent 70%);
-            pointer-events: none;
-        }
-        .hero-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 0.3px;
-            text-transform: uppercase;
-            color: #f8fafc;
-            background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-        }
-        .hero-row {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-        .hero-logo {
-            width: 56px;
-            height: 56px;
-            border-radius: 14px;
-            object-fit: cover;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            padding: 6px;
-            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
-        }
-        .hero-grid {
-            display: grid;
-            grid-template-columns: 1.15fr 1fr;
-            gap: 18px;
-            align-items: center;
-            position: relative;
-            z-index: 1;
-        }
-        .hero-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 12px;
-        }
-        .hero-chip {
-            display: inline-flex;
-            align-items: center;
-            padding: 6px 12px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 600;
-            color: rgba(255, 255, 255, 0.82);
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-        }
-
-        /* Headline */
-        .main-title {
-            font-family: "Space Grotesk", sans-serif;
-            font-size: 36px;
-            font-weight: 700;
-            color: #f8fafc;
-            margin-top: 6px;
-            margin-bottom: 6px;
-            letter-spacing: 0.3px;
-        }
-
-        /* Subtitle */
-        .sub-title {
-            font-size: 16px;
-            color: rgba(248, 250, 252, 0.72);
-            margin-bottom: 2px;
-        }
-
-        /* Section chips */
-        .section-chip { display: none; }
-
-        /* Info card */
-        .info-box {
-            background-color: var(--card);
-            color: var(--ink-1);
-            padding: 16px;
-            border-radius: 14px;
-            border: 1px solid var(--border);
-            font-size: 16px;
-            box-shadow: var(--shadow);
-            background: linear-gradient(140deg, rgba(255, 255, 255, 0.95), rgba(248, 250, 252, 0.95));
-        }
-
-        /* Detected result card */
-        .detected-box {
-            background-color: var(--card);
-            color: var(--ink-1);
-            padding: 16px;
-            border-radius: 14px;
-            border-left: 4px solid var(--accent);
-            font-size: 16px;
-            box-shadow: var(--shadow);
-        }
-
-        .stat-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 14px;
-            margin: 8px 0 0;
-        }
-        .stat-card {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            border-radius: 16px;
-            padding: 14px 16px;
-            box-shadow: none;
-        }
-        .stat-label {
-            font-size: 12px;
-            color: rgba(248, 250, 252, 0.7);
-            text-transform: uppercase;
-            letter-spacing: 0.2px;
-            margin-bottom: 6px;
-        }
-        .stat-value {
-            font-size: 18px;
-            font-weight: 700;
-            color: #f8fafc;
-        }
-
-        /* Hide audio UI but keep sound */
-        audio {
-            display: none !important;
-        }
-
-        /* Video/result sizing */
-        [data-testid="stImage"] img {
-            width: 100% !important;
-            height: 540px !important;
-            object-fit: contain;
-            border-radius: 16px;
-            background: #0b1020;
-        }
-
-        /* File uploader styling */
-        [data-testid="stFileUploader"] > label {
-            font-weight: 600;
-            color: var(--ink-1);
-        }
-
-        /* Soft panel for left column */
-        .panel {
-            background: rgba(255, 255, 255, 0.92);
-            border: 1px solid var(--border);
-            border-radius: 18px;
-            padding: 18px;
-            box-shadow: var(--shadow);
-            backdrop-filter: blur(6px);
-        }
-
-        .divider {
-            height: 1px;
-            background: rgba(15, 23, 42, 0.08);
-            margin: 14px 0;
-        }
-
-        .empty-state {
-            border: 1px dashed rgba(15, 23, 42, 0.18);
-            border-radius: 18px;
-            padding: 28px;
-            text-align: center;
-            color: var(--ink-2);
-            background: rgba(255, 255, 255, 0.7);
-        }
-
-        /* Loading animation */
-        .loading-wrap {
-            background: rgba(255, 255, 255, 0.85);
-            border: 1px solid var(--border);
-            border-radius: 18px;
-            padding: 16px;
-            margin-bottom: 12px;
-            box-shadow: var(--shadow);
-        }
-        .loading-title {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--ink-2);
-            text-transform: uppercase;
-            letter-spacing: 0.2px;
-            margin-bottom: 10px;
-        }
-        .road {
-            position: relative;
-            height: 64px;
-            border-radius: 12px;
-            background: linear-gradient(180deg, #111827 0%, #0b1120 100%);
-            overflow: hidden;
-        }
-        .road::before {
-            content: "";
-            position: absolute;
-            left: 0;
-            right: 0;
-            top: 50%;
-            height: 4px;
-            transform: translateY(-50%);
-            background: repeating-linear-gradient(
-                90deg,
-                rgba(255, 255, 255, 0.8),
-                rgba(255, 255, 255, 0.8) 18px,
-                rgba(255, 255, 255, 0) 18px,
-                rgba(255, 255, 255, 0) 36px
-            );
-            animation: road-move 1.2s linear infinite;
-        }
-        .car {
-            position: absolute;
-            left: -20%;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 90px;
-            height: 34px;
-            animation: drive 2.4s ease-in-out infinite;
-        }
-        .car-body {
-            width: 90px;
-            height: 26px;
-            background: linear-gradient(180deg, #ff7a18 0%, #f97316 100%);
-            border-radius: 14px 18px 10px 10px;
-            position: relative;
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
-        }
-        .car-body::before {
-            content: "";
-            position: absolute;
-            left: 14px;
-            top: -10px;
-            width: 36px;
-            height: 16px;
-            background: #ffd08a;
-            border-radius: 12px 12px 4px 4px;
-        }
-        .wheel {
-            position: absolute;
-            bottom: -6px;
-            width: 16px;
-            height: 16px;
-            background: #111827;
-            border-radius: 999px;
-            border: 2px solid #9ca3af;
-            animation: wheel-spin 0.6s linear infinite;
-        }
-        .wheel.left { left: 14px; }
-        .wheel.right { right: 14px; }
-
-        @keyframes drive {
-            0% { left: -20%; }
-            50% { left: 35%; }
-            100% { left: 110%; }
-        }
-        @keyframes road-move {
-            from { background-position: 0 0; }
-            to { background-position: -72px 0; }
-        }
-        @keyframes wheel-spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-
-        .pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 10px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--ink-2);
-            background: rgba(15, 23, 42, 0.06);
-        }
-
-        [data-testid="stMetric"] {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 10px 14px;
-            box-shadow: var(--shadow);
-        }
-        [data-testid="stMetric"] label {
-            color: var(--ink-2) !important;
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 0.2px;
-        }
-        [data-testid="stMetric"] [data-testid="stMetricValue"] {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--ink-1);
-        }
-
-        @media (max-width: 980px) {
-            .hero-grid {
-                grid-template-columns: 1fr;
-            }
-            .stat-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-            [data-testid="stImage"] img {
-                height: 420px !important;
-            }
-        }
-    </style>
-    """,
-    unsafe_allow_html=True
-)
+load_stylesheet(os.path.join("assets", "styles", "app.css"))
 
 # --------------------------------------------------
 # Title
@@ -482,9 +116,13 @@ with open(json_path, "r", encoding="utf-8") as f:
 # --------------------------------------------------
 label_alias = {
     "speed_limit_20": "speed_20",
+    "speed_limit_30": "speed_30",
     "speed_limit_40": "speed_40",
+    "speed_limit_50": "speed_50",
     "speed_limit_60": "speed_60",
+    "speed_limit_70": "speed_70",
     "speed_limit_80": "speed_80",
+    "speed_limit_90": "speed_90",
     "speed_limit_100": "speed_100",
     "speed_limit_120": "speed_120",
 }
@@ -516,6 +154,11 @@ DEFAULT_IOU = 0.5
 DEFAULT_IMG_SIZE = 640
 DEFAULT_SMOOTH_WINDOW = 5  # frames
 DEFAULT_SMOOTH_MIN = 3     # min votes in window
+DEFAULT_VOICE_MIN_CONF = 0.70
+DEFAULT_VOICE_MIN_MARGIN = 0.15
+DEFAULT_ALERT_SECURE_HOLD = 2
+DEFAULT_SPEED_100_MIN_CONF = 0.85
+DEFAULT_SPEED_100_MIN_MARGIN = 0.25
 
 # --------------------------------------------------
 # Layout
@@ -538,9 +181,14 @@ with col1:
             img_size = st.select_slider("Image size", options=[512, 640, 768, 896], value=DEFAULT_IMG_SIZE)
             smooth_window = st.slider("Smoothing window (frames)", 3, 9, DEFAULT_SMOOTH_WINDOW, 1)
             smooth_min = st.slider("Min votes for stable label", 2, 6, DEFAULT_SMOOTH_MIN, 1)
+            voice_min_conf = st.slider("Voice min confidence", 0.30, 0.95, DEFAULT_VOICE_MIN_CONF, 0.05)
+            voice_min_margin = st.slider("Voice min confidence gap", 0.0, 0.4, DEFAULT_VOICE_MIN_MARGIN, 0.01)
+            alert_secure_hold = st.slider("Alert secure hold (frames)", 1, 5, DEFAULT_ALERT_SECURE_HOLD, 1)
+            speed_100_min_conf = st.slider("100 km/h min confidence", 0.50, 0.99, DEFAULT_SPEED_100_MIN_CONF, 0.01)
+            speed_100_min_margin = st.slider("100 km/h min confidence gap", 0.10, 0.50, DEFAULT_SPEED_100_MIN_MARGIN, 0.01)
         st.markdown("<div class='divider'></div>", unsafe_allow_html=True)
         st.markdown(
-            "<div class='info-box'>Supported speed signs: 20 – 120 km/h<br>Voice alert: Khmer (Auto)</div>",
+            "<div class='info-box'>Supported speed signs: 20, 30, 40, 50, 60, 70, 80, 90, 100, 120 km/h<br>Voice alert: Khmer (Auto)</div>",
             unsafe_allow_html=True
         )
 
@@ -566,14 +214,17 @@ if uploaded_video is not None:
     tfile.write(uploaded_video.read())
 
     cap = cv2.VideoCapture(tfile.name)
-    seen_labels = set()
+    last_alert_label = None
     recent_labels = deque(maxlen=smooth_window)
     if "audio_play_id" not in st.session_state:
         st.session_state["audio_play_id"] = 0
     frame_count = 0
     detect_events = 0
     last_event_label = None
+    last_secure_speed_label = None
     start_time = time.time()
+    secure_label_streak = 0
+    secure_label_name = None
     total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) if cap.isOpened() else 0
     progress_bar = progress_slot.progress(0)
     loading_slot.markdown(
@@ -632,6 +283,8 @@ if uploaded_video is not None:
 
         best_label_key = None
         best_conf = -1.0
+        second_best_label_key = None
+        second_best_conf = -1.0
         boxes = results[0].boxes
         if boxes is not None and len(boxes) > 0:
             confs = boxes.conf.cpu().numpy()
@@ -639,9 +292,16 @@ if uploaded_video is not None:
             for conf, cls_id in zip(confs, cls_ids):
                 label = model.names[int(cls_id)]
                 label_key = label_alias.get(label, label)
-                if label_key in speed_data and conf > best_conf:
-                    best_conf = float(conf)
-                    best_label_key = label_key
+                if label_key in speed_data:
+                    conf = float(conf)
+                    if conf > best_conf:
+                        second_best_label_key = best_label_key
+                        second_best_conf = best_conf
+                        best_conf = conf
+                        best_label_key = label_key
+                    elif conf > second_best_conf:
+                        second_best_label_key = label_key
+                        second_best_conf = conf
 
         recent_labels.append(best_label_key)
         stable_label = None
@@ -651,6 +311,35 @@ if uploaded_video is not None:
                 label, count = counts.most_common(1)[0]
                 if count >= smooth_min:
                     stable_label = label
+
+        conf_margin = best_conf - second_best_conf if second_best_conf >= 0 else best_conf
+        speed_100_guard_failed = (
+            best_label_key == "speed_100"
+            and (
+                best_conf < speed_100_min_conf
+                or conf_margin < speed_100_min_margin
+                or second_best_label_key in {"speed_80", "speed_40"}
+            )
+        )
+        voice_secure = (
+            stable_label is not None
+            and stable_label == best_label_key
+            and best_conf >= voice_min_conf
+            and conf_margin >= voice_min_margin
+            and not speed_100_guard_failed
+        )
+
+        if voice_secure:
+            if secure_label_name == stable_label:
+                secure_label_streak += 1
+            else:
+                secure_label_name = stable_label
+                secure_label_streak = 1
+        else:
+            secure_label_name = None
+            secure_label_streak = 0
+
+        alert_ready = voice_secure and secure_label_streak >= alert_secure_hold
 
         if stable_label:
             khmer_text = speed_data[stable_label]["voice"]
@@ -664,11 +353,14 @@ if uploaded_video is not None:
                 detect_events += 1
                 last_event_label = stable_label
 
-            if play_audio and stable_label not in seen_labels:
+            if voice_secure:
+                last_secure_speed_label = stable_label
+
+            if play_audio and last_secure_speed_label is not None and last_secure_speed_label != last_alert_label and alert_ready:
                 # Use pre-generated audio if available, otherwise generate once
-                audio_path = f"alert_{stable_label}.mp3"
+                audio_path = f"alert_{last_secure_speed_label}.mp3"
                 if not os.path.exists(audio_path):
-                    tts = gTTS(text=khmer_text, lang="km")
+                    tts = gTTS(text=speed_data[last_secure_speed_label]["voice"], lang="km")
                     tts.save(audio_path)
 
                 with open(audio_path, "rb") as audio_file:
@@ -686,7 +378,7 @@ if uploaded_video is not None:
                     )
                     audio_slot.markdown(audio_html, unsafe_allow_html=True)
 
-                seen_labels.add(stable_label)
+                last_alert_label = last_secure_speed_label
         else:
             st_text.markdown(
                 "<div class='pill'>Waiting for detection…</div>",
@@ -701,7 +393,10 @@ if uploaded_video is not None:
         metric_frames.metric("Frames", f"{frame_count}")
         metric_fps.metric("FPS", f"{fps:.1f}")
         metric_detects.metric("Events", f"{detect_events}")
-        metric_last.metric("Last Speed", stable_label.replace("speed_", "") + " km/h" if stable_label else "—")
+        metric_last.metric(
+            "Last Speed",
+            last_secure_speed_label.replace("speed_", "") + " km/h" if last_secure_speed_label else "—"
+        )
         if total_frames > 0:
             progress_bar.progress(min(frame_count / total_frames, 1.0))
 
