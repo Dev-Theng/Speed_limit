@@ -15,11 +15,9 @@ __pycache__/
 venv/
 
 # Common ML artifacts
-runs/
 
 # Large local artifacts (toggle if you want to version these)
 
 
 # Media and generated text/assets (toggle if you want to version these)
 *.mp3
-assets/
